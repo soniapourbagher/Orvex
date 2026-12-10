@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="Sonia Pourbaqer">
+<title>ORVEX – Inventory & Supply Intelligence</title>
+<meta name="theme-color" content="#0b1f4d">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--brand:#1d4ed8;--deep:#0b1f4d;--ok:#16a34a;--okbg:#dcfce7;--warn:#b45309;--warnbg:#fef3c7;--bad:#b91c1c;--badbg:#fee2e2;--inbg:#eef4ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#131c2e;--ink:#e6ebf5;--mut:#94a3b8;--line:#243049;--brand:#6b9bff;--deep:#0a1530;--ok:#4ade80;--okbg:#12361f;--warn:#fbbf24;--warnbg:#3a2b0a;--bad:#f87171;--badbg:#3b1414;--inbg:#17233d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#131c2e;--ink:#e6ebf5;--mut:#94a3b8;--line:#243049;--brand:#6b9bff;--deep:#0a1530;--ok:#4ade80;--okbg:#12361f;--warn:#fbbf24;--warnbg:#3a2b0a;--bad:#f87171;--badbg:#3b1414;--inbg:#17233d;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px}
+header b{letter-spacing:.18em;font-size:18px}header small{display:block;font-size:10px;letter-spacing:.06em;opacity:.7;text-transform:uppercase}
+header button+button{margin-left:0}header button{margin-left:auto;background:#ffffff22;color:#fff;border:0;border-radius:8px;padding:6px 10px;font-size:13px}
+main{max-width:720px;margin:0 auto;padding:14px 14px 20px}
+h2{font-size:18px;margin:4px 0 12px}h3{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}
+.k{color:var(--mut);font-size:12px}.v{font-size:22px;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.row>div:first-child{min-width:0}
+.t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.s{color:var(--mut);font-size:12px}
+.b{display:inline-block;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:600}
+.ok{background:var(--okbg);color:var(--ok)}.low,.warn{background:var(--warnbg);color:var(--warn)}.out,.bad{background:var(--badbg);color:var(--bad)}.info{background:var(--inbg);color:var(--brand)}
+button.p,button.g{border-radius:10px;border:1px solid var(--line);padding:10px 14px;font-size:14px;font-weight:600;background:var(--card);color:var(--ink)}
+button.p{background:var(--brand);border-color:var(--brand);color:#fff}[data-theme="dark"] button.p{color:#0b1220}
+button.sm{padding:6px 10px;font-size:12px}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin-bottom:10px}
+label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px);z-index:6}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:9px 2px 8px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav svg{width:22px;height:22px;flex:none}nav button.on{color:var(--brand);font-weight:700}
+.ov{position:fixed;inset:0;background:#0009;z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.bar{height:8px;border-radius:5px;background:var(--brand);margin-top:4px}
+.err{background:var(--badbg);color:var(--bad);padding:9px 11px;border-radius:10px;margin-bottom:10px;font-size:13px}
+@media(min-width:900px){main{max-width:1000px}main>.grid{grid-template-columns:repeat(4,1fr)}}.chips{display:flex;gap:8px;overflow:auto;margin-bottom:12px}svg{width:100%;height:auto;display:block}header svg{width:34px;height:34px;flex:none}.note{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<header><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#1d4ed8"/><circle cx="32" cy="32" r="15" fill="none" stroke="#fff" stroke-width="6"/><path d="M40 40L51 51" stroke="#22c55e" stroke-width="6" stroke-linecap="round"/><rect x="26" y="29" width="3.5" height="7" rx="1" fill="#fff"/><rect x="31" y="25" width="3.5" height="11" rx="1" fill="#fff"/><rect x="36" y="21" width="3.5" height="15" rx="1" fill="#22c55e"/></svg><div><b>ORVEX</b><small>Inventory & Supply Intelligence</small></div><button data-a="switch" id="rolebtn" aria-label="Switch role"></button><button data-a="theme" aria-label="Switch light or dark theme">Theme</button></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="ov"></div>
+<script>
+"use strict";
+const KEY="orvex-demo-v2", $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const n=(x,d=0)=>Number(x).toLocaleString(undefined,{maximumFractionDigits:d}), money=x=>CUR+Number(x).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}), money0=x=>CUR+n(x);
+const WH=["Main warehouse","City store","Online hub"], DAYS=120;
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0, std=a=>{const m=mean(a);return Math.sqrt(mean(a.map(x=>(x-m)**2)))};
+const iso=d=>d.toISOString().slice(0,10), addDays=(d,k)=>{const x=new Date(d);x.setDate(x.getDate()+k);return x};
+// ---- fictional demo catalogue: sku, name, category, cost, demand/day, lead days, days of cover to start with
+const CAT=[["ACC-001","USB-C cable 1 m","Accessories",2.8,6,12,25],["ACC-002","Wall charger 30 W","Accessories",7.4,3.5,12,40],["AUD-001","Wired earbuds","Audio",3.1,3.8,12,0],
+["AUD-002","Bluetooth speaker mini","Audio",12.5,1.5,12,30],["PAP-001","A4 copy paper 500","Paper",3.4,9,5,35],["PAP-002","Spiral notebook A5","Paper",1.1,7,5,6],
+["WRI-001","Ballpoint pens 50-box","Writing",5.2,3.2,5,28],["WRI-002","Gel pens 12-pack","Writing",3.6,2.7,5,33],["HOM-001","Steel water bottle","Home",6.8,2.8,14,45],
+["HOM-002","Ceramic mug 350 ml","Home",2.1,4.5,14,4],["PKG-001","Shipping box small","Packaging",.45,12,9,38],["PKG-002","Packing tape roll","Packaging",1.2,6.5,9,200],
+["CLN-001","All-purpose cleaner","Cleaning",2.2,3.3,7,30],["CLN-002","Microfiber cloths 10","Cleaning",4.8,2,7,27],["TLS-001","Cordless screwdriver","Tools",18.5,.8,10,31],["TLS-002","Measuring tape 5 m","Tools",2.6,1.9,10,36],
+["ACC-003","Wireless mouse","Accessories",6.1,2.6,12,32],["ACC-004","Laptop sleeve 14 in","Accessories",8.9,1.4,12,30],["AUD-003","Over-ear headphones","Audio",21,.9,12,34],["CMP-001","Mechanical keyboard","Computing",24,.8,12,29],["CMP-002","USB hub 4-port","Computing",5.6,1.9,12,37],["CMP-003","Webcam 1080p","Computing",14.8,.9,12,26],
+["PAP-003","Sticky notes 12-pack","Paper",2.3,4,5,33],["PAP-004","Hardcover journal","Paper",4.6,1.6,5,39],["WRI-003","Permanent markers 8","Writing",4.1,1.8,5,31],["WRI-004","Highlighters 6-pack","Writing",2.4,2.4,5,28],["HOM-003","Glass container set","Home",9.4,1.3,14,41],["HOM-004","Bamboo cutting board","Home",7.2,1.1,14,150],
+["HOM-005","Electric kettle 1.7 L","Home",15.9,.7,14,0],["PKG-003","Shipping box large","Packaging",1.6,3,9,35],["PKG-004","Bubble wrap roll","Packaging",9.8,1,9,30],["PKG-005","Shipping labels 500","Packaging",6.2,1.7,9,5],["CLN-003","Disinfectant wipes","Cleaning",2.9,4.1,7,32],["CLN-004","Dish soap 500 ml","Cleaning",1.4,5.2,7,29],
+["CLN-005","Trash bags 50 roll","Cleaning",3.7,2.5,7,34],["TLS-003","LED work light","Tools",9.2,1,10,38],["TLS-004","Screw assortment box","Tools",7.1,1.5,10,30],["TLS-005","Adjustable wrench","Tools",8.4,.8,10,33],["TLS-006","Work gloves pair","Tools",2.8,2.3,10,27],["HOM-006","Desk lamp LED","Home",11.2,1.2,14,31]];
+const SUP=[["Aurora Components",12],["Blue Harbor Wholesale",7],["Cedar & Pine Supplies",5],["Delta Packaging",9],["Evergreen Home Goods",14]];
+let ROLE="";try{ROLE=localStorage.getItem("orvex-role")||""}catch(e){}
+const RL={admin:"Administrator",manager:"Inventory Manager",operator:"Warehouse Operator",viewer:"Viewer"},CAN={admin:"stock po",manager:"stock po",operator:"stock",viewer:""},can=a=>(CAN[ROLE]||"").split(" ").includes(a);
+let S=load();
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function seed(){
+  const r=rng(2026),st={ver:1,products:[],stock:{},sales:{},moves:[],pos:[],nid:1};
+  CAT.forEach((c,i)=>{
+    const p={id:i+1,sup:i%5,sku:c[0],name:c[1],cat:c[2],cost:c[3],avg:c[3],price:+(c[3]*1.6).toFixed(2),base:c[4],lead:c[5],rop:Math.ceil(c[4]*c[5]+c[4]*3)};st.products.push(p);
+    st.sales[p.id]=Array.from({length:DAYS},(_,d)=>Math.max(0,Math.round(c[4]*[1.1,1,1,1.05,1.2,.8,.6][d%7]*(1+.2*d/DAYS)+(r()-.5)*c[4]*1.2)));
+    const tot=Math.round(c[4]*c[6]),q=[Math.round(tot*.6),Math.round(tot*.25),tot-Math.round(tot*.6)-Math.round(tot*.25)];
+    st.stock[p.id]=q;q.forEach((x,w)=>x>0&&st.moves.push({t:Date.now()-864e5*30,pid:p.id,wid:w,type:"receipt",q:x,cost:p.cost,bal:x,note:"Opening stock"}));
+  });
+  const today=new Date();
+  st.pos.push({id:st.nid++,pid:6,qty:300,cost:1.1,status:"ordered",order:iso(addDays(today,-12)),exp:iso(addDays(today,-3))});
+  st.pos.push({id:st.nid++,pid:10,qty:150,cost:2.1,status:"submitted",order:iso(addDays(today,-2)),exp:iso(addDays(today,12))});
+  st.pos.push({id:st.nid++,pid:3,qty:200,cost:3.1,status:"draft",order:iso(today),exp:iso(addDays(today,12))});
+  return st;
+}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.ver===1)return s}catch(e){}return seed()}
+function save(){if(NOSAVE)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+// ---- stock logic (same rules as the full ORVEX backend: no negative stock, ledger rows, weighted average cost)
+const P=id=>S.products.find(p=>p.id==id), tot=p=>S.stock[p.id].reduce((a,b)=>a+b,0);
+function status(p){const t=tot(p);return t<=0?"out":t<=p.rop?"low":"ok"}
+const LBL={ok:"In stock",low:"Low stock",out:"Out of stock"}, TYPE={receipt:"Purchase receipt",sale:"Sale",customer_return:"Customer return",supplier_return:"Supplier return",adjustment:"Adjustment",transfer:"Transfer"};
+function move(pid,wid,type,q,cost,note){
+  const p=P(pid);q=Number(q);if(!q||!isFinite(q))return"Enter a quantity.";
+  if(type==="adjustment"){if(!note.trim())return"Please explain the adjustment."}else if(q<0)return"Quantity must be positive.";
+  const delta=(type==="sale"||type==="supplier_return")?-q:q, cur=S.stock[pid][wid];
+  if(cur+delta<0)return`Not enough stock: ${n(cur)} on hand in ${WH[wid]}.`;
+  if(type==="receipt"){const t=tot(p);p.avg=t<=0?cost:+((t*p.avg+q*cost)/(t+q)).toFixed(4)}
+  S.stock[pid][wid]=cur+delta;
+  if(type==="sale")S.sales[pid][DAYS-1]+=q;
+  S.moves.unshift({t:Date.now(),pid,wid,type,q:delta,cost:type==="receipt"?cost:p.avg,bal:cur+delta,note});save();return null;
+}
+function transfer(pid,from,to,q){q=Number(q);if(from===to)return"Choose two different warehouses.";if(!(q>0))return"Enter a quantity.";
+  const a=S.stock[pid][from];if(a<q)return`Not enough stock: ${n(a)} on hand in ${WH[from]}.`;
+  S.stock[pid][from]-=q;S.stock[pid][to]+=q;const p=P(pid),t=Date.now();
+  S.moves.unshift({t,pid,wid:to,type:"transfer",q:q,cost:p.avg,bal:S.stock[pid][to],note:`From ${WH[from]}`});
+  S.moves.unshift({t,pid,wid:from,type:"transfer",q:-q,cost:p.avg,bal:S.stock[pid][from],note:`To ${WH[to]}`});save();return null}
+// ---- reorder and forecasting (formulas documented in FORECASTING.md of the full project)
+function reorder(p){const s=S.sales[p.id].slice(-90),m=mean(s),sd=std(s),L=p.lead,ss=1.65*sd*Math.sqrt(L),rop=Math.max(p.rop,m*L+ss),
+  inc=S.pos.filter(o=>o.pid==p.id&&["submitted","approved","ordered"].includes(o.status)).reduce((a,o)=>a+o.qty,0),pos=tot(p)+inc,need=pos<=rop;
+  return{m,L,ss,rop,inc,pos,need,qty:need?Math.ceil(rop+m*14-pos):0,cover:m?tot(p)/m:null}}
+const level={ma:(s,w=14)=>mean(s.slice(-w)),wma:(s,w=14)=>{const x=s.slice(-w);let a=0,b=0;x.forEach((v,i)=>{a+=v*(i+1);b+=i+1});return a/b},
+  ses:s=>{let best=.3,bs=1e18;for(let a=.05;a<.96;a+=.05){let l=mean(s.slice(0,7)),e=0;s.forEach((y,i)=>{if(i>=7)e+=(y-l)**2;l=a*y+(1-a)*l});if(e<bs){bs=e;best=a}}let l=mean(s.slice(0,7));s.forEach(y=>l=best*y+(1-best)*l);return l}};
+const MNAME={ma:"Moving average",wma:"Weighted moving average",ses:"Exponential smoothing"};
+function forecast(s,m,h){const days=s.length,sd=s.filter(x=>x>0).length;
+  if(days<14||sd<3)return{ok:false,msg:`Not enough sales history: ${days} days with ${sd} selling days. At least 14 days and 3 selling days are needed.`};
+  const f=level[m],hold=Math.max(7,Math.min(28,days>>2)),tr=s.slice(0,-hold),L=f(tr),errs=s.slice(-hold).map(y=>y-L),mae=mean(errs.map(Math.abs)),sg=std(errs),lv=Math.max(0,f(s));
+  return{ok:true,lv,mae,sg,hold,tot:lv*h,tl:Math.max(0,lv*h-1.96*sg*Math.sqrt(h)),th:lv*h+1.96*sg*Math.sqrt(h),conf:days<60?"low":(days>=120&&std(s)/(mean(s)||1)<=1?"high":"medium")}}
+// ---- UI
+let view="home",q="",ftype="",fp=1,fm="ma",fh=30,err="",sort="name",cf="",sf="",lim=12,sub="demo",TR=null,demo={},NOSAVE=false,CUR="$";
+const IC={home:"M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",products:"M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7M12 11v10",ledger:"M7 7h13l-3-3M17 17H4l3 3",orders:"M6 6h15l-2 9H8zM6 6L5 3H2M9 20h.01M18 20h.01",forecast:"M3 3v18h18M7 15l4-5 3 3 6-7",more:"M4 6h16M4 12h16M4 18h16"};
+const ico=k=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
+const TABS=[["home","⌂","Home"],["products","▦","Products"],["ledger","⇄","Ledger"],["orders","🛒","Orders"],["forecast","📈","Forecast"],["more","☰","More"]];
+function render(){
+  $("#rolebtn").textContent=ROLE?RL[ROLE]:"";if(!ROLE){$("#nav").innerHTML="";$("#app").innerHTML=loginView();return}
+  $("#nav").innerHTML=TABS.map(t=>`<button class="${view===t[0]?"on":""}" data-a="tab" data-v="${t[0]}">${ico(t[0])}${t[2]}</button>`).join("");
+  $("#app").innerHTML=({home,products,ledger,orders,forecastView,more})[view==="forecast"?"forecastView":view]();window.scrollTo(0,0)}
+const badge=s=>`<span class="b ${s}">${LBL[s]}</span>`;
+function home(){
+  const ps=S.products,val=ps.reduce((a,p)=>a+tot(p)*p.avg,0),low=ps.filter(p=>status(p)==="low"),out=ps.filter(p=>status(p)==="out"),late=S.pos.filter(o=>o.status==="ordered"&&o.exp<iso(new Date()));
+  const days=Array.from({length:30},(_,i)=>ps.reduce((a,p)=>a+S.sales[p.id][DAYS-30+i],0)),mx=Math.max(...days),bw=300/30;
+  const wv=WH.map((w,i)=>[w,ps.reduce((a,p)=>a+S.stock[p.id][i]*p.avg,0)]),wm=Math.max(...wv.map(x=>x[1]));
+  const al=[...out.map(p=>`<div class="row" style="margin:8px 0"><div class="t">${esc(p.name)}</div>${badge("out")}</div>`),...low.map(p=>`<div class="row" style="margin:8px 0"><div class="t">${esc(p.name)}</div>${badge("low")}</div>`),
+    ...late.map(o=>`<div class="row" style="margin:8px 0"><div class="t">PO-${o.id} is late</div><span class="b warn">Delayed</span></div>`)];
+  return`<h2>Dashboard</h2><div class="grid"><div class="card"><div class="k">Products</div><div class="v">${ps.length}</div></div><div class="card"><div class="k">Inventory value</div><div class="v">${money0(val)}</div></div>
+  <div class="card"><div class="k">Low stock</div><div class="v" style="color:var(--warn)">${low.length}</div></div><div class="card"><div class="k">Out of stock</div><div class="v" style="color:var(--bad)">${out.length}</div></div></div>
+  <div class="card" style="background:var(--inbg)"><div class="row"><div><div class="t">New here? Take the guided demo</div><div class="s">Six real actions plus an automatic self-test.</div></div><button class="p sm" data-a="tour">Start</button></div></div><h3>Alerts (${al.length})</h3><div class="card">${al.slice(0,8).join("")||"<span class=s>No alerts. Everything looks healthy.</span>"}</div>
+  <h3>Units sold per day – last 30 days</h3><div class="card"><svg viewBox="0 0 300 80" role="img" aria-label="Units sold per day">${days.map((d,i)=>`<rect x="${i*bw+1}" y="${78-d/mx*74}" width="${bw-2}" height="${d/mx*74}" rx="2" fill="var(--brand)"/>`).join("")}</svg></div>
+  <h3>Stock value by warehouse</h3><div class="card">${wv.map(w=>`<div class="row"><span>${w[0]}</span><b>${money0(w[1])}</b></div><div class="bar" style="width:${w[1]/wm*100}%;margin-bottom:10px"></div>`).join("")}</div>
+  <div class="card note"><b>ORVEX</b> – Inventory &amp; Supply Intelligence Platform.<br>Designed &amp; Developed by <b>Sonia Pourbaqer</b> · Software Developer | Product Designer.<br>Portfolio demo with fictional data, stored only on this device.<br><br><button class="g sm" data-a="reset">Reset demo data</button></div>`}
+function products(){
+  const ql=q.toLowerCase(),cats=[...new Set(S.products.map(p=>p.cat))],l=S.products.filter(p=>(p.name+p.sku+p.cat).toLowerCase().includes(ql)&&(!cf||p.cat===cf)&&(!sf||status(p)===sf));
+  l.sort({name:(a,b)=>a.name.localeCompare(b.name),stock:(a,b)=>tot(a)-tot(b),value:(a,b)=>tot(b)*b.avg-tot(a)*a.avg,price:(a,b)=>b.price-a.price}[sort]);
+  const sel=(id,o,v)=>`<select id="${id}">${o.map(x=>`<option value="${x[0]}" ${x[0]===v?"selected":""}>${x[1]}</option>`).join("")}</select>`;
+  return`<div class="row"><h2>Products <span class="s">${l.length}</span></h2><span><button class="g sm" data-a="csv">CSV</button> ${can("po")?'<button class="p sm" data-a="newp">+ New</button>':""}</span></div><input id="q" type="search" placeholder="Search name, SKU, category…" value="${esc(q)}" aria-label="Search">
+  <div class="grid" style="margin-bottom:10px">${sel("cf",[["","All categories"],...cats.map(c=>[c,c])],cf)}${sel("sf",[["","Any stock"],["ok","In stock"],["low","Low stock"],["out","Out of stock"]],sf)}</div>${sel("so",[["name","Sort: name"],["stock","Sort: lowest stock"],["value","Sort: highest value"],["price","Sort: price"]],sort)}`+
+  l.slice(0,lim).map(p=>`<div class="card" data-a="prod" data-v="${p.id}"><div class="row"><div><div class="t">${esc(p.name)}</div><div class="s">${p.sku} · ${p.cat}</div></div><div style="text-align:right">${badge(status(p))}<div class="s">${n(tot(p))} units</div></div></div></div>`).join("")+
+  (l.length>lim?`<button class="g" style="width:100%" data-a="more">Show more (${l.length-lim})</button>`:"")||`<div class="card s">No products match.</div>`}
+function prodSheet(id){const p=P(id);return`<div class="row"><h2 style="margin:0">${esc(p.name)}</h2><button class="g sm" data-a="close">Close</button></div><div class="s">${p.sku} · ${p.cat} · reorder point ${p.rop}</div>
+  <div class="grid" style="margin:12px 0"><div class="card"><div class="k">Total</div><div class="v">${n(tot(p))}</div></div><div class="card"><div class="k">Average cost</div><div class="v">${money(p.avg)}</div></div></div>
+  <div class="card">${WH.map((w,i)=>`<div class="row" style="margin:5px 0"><span>${w}</span><b>${n(S.stock[p.id][i])}</b></div>`).join("")}</div>
+  ${can("po")?`<div class="grid" style="margin-bottom:10px"><button class="g" data-a="editp" data-v="${id}">Edit details</button><button class="g" data-a="delp" data-v="${id}">Delete product</button></div>`:""}${can("stock")?`<div class="grid"><button class="p" data-a="form" data-v="receipt:${id}">Receive stock</button><button class="p" data-a="form" data-v="sale:${id}">Record sale</button>
+  <button class="g" data-a="form" data-v="adjustment:${id}">Adjust</button><button class="g" data-a="form" data-v="transfer:${id}">Transfer</button></div>`:`<div class="card s">View-only role: switch role (top right) to change stock.</div>`}
+  <h3>Recent movements</h3>${S.moves.filter(m=>m.pid==id).slice(0,5).map(mvRow).join("")||"<div class=s>None yet.</div>"}`}
+function formSheet(kind,id){const p=P(id),wsel=(nm,sel=0)=>`<select name="${nm}">${WH.map((w,i)=>`<option value="${i}" ${i===sel?"selected":""}>${w}</option>`).join("")}</select>`;
+  const title={receipt:"Receive stock",sale:"Record a sale",adjustment:"Adjust stock",transfer:"Transfer between warehouses"}[kind];
+  return`<h2>${title}</h2><div class="s" style="margin-bottom:10px">${esc(p.name)}</div>${err?`<div class="err" role="alert">${esc(err)}</div>`:""}<form id="mf" data-kind="${kind}" data-id="${id}">
+  ${kind==="transfer"?`<label>From</label>${wsel("a",0)}<label>To</label>${wsel("b",1)}`:`<label>Warehouse</label>${wsel("w",0)}`}
+  <label>${kind==="adjustment"?"Quantity (use − to remove)":"Quantity"}</label><input name="q" type="number" step="any" inputmode="decimal" required>
+  ${kind==="receipt"?`<label>Unit cost</label><input name="c" type="number" step="0.01" value="${p.cost}">`:""}
+  ${kind==="adjustment"?`<label>Reason (required)</label><input name="note" placeholder="e.g. damaged, cycle count">`:""}
+  <div class="grid"><button type="button" class="g" data-a="close">Cancel</button><button class="p">Save</button></div></form>`}
+const mvRow=m=>`<div class="card"><div class="row"><div><div class="t">${TYPE[m.type]} · ${esc(P(m.pid).name)}</div><div class="s">${WH[m.wid]} · ${new Date(m.t).toLocaleDateString()}${m.note?" · "+esc(m.note):""}</div></div><div style="text-align:right"><b style="color:${m.q<0?"var(--bad)":"var(--ok)"}">${m.q>0?"+":""}${n(m.q,2)}</b><div class="s">bal ${n(m.bal)}</div></div></div></div>`;
+function ledger(){return`<h2>Inventory ledger</h2><p class="note">Every stock change is recorded here and cannot be edited.</p><select id="ft"><option value="">All types</option>${Object.entries(TYPE).map(([k,v])=>`<option value="${k}" ${ftype===k?"selected":""}>${v}</option>`).join("")}</select>`+
+  (S.moves.filter(m=>!ftype||m.type===ftype).slice(0,40).map(mvRow).join("")||`<div class="card s">No movements.</div>`)}
+const NEXT={draft:["submitted","Submit"],submitted:["approved","Approve"],approved:["ordered","Mark ordered"],ordered:["received","Receive goods"]},PCLS={draft:"info",submitted:"info",approved:"info",ordered:"warn",received:"ok"};
+function orders(){
+  const rec=S.products.map(p=>[p,reorder(p)]).filter(x=>x[1].qty>0).sort((a,b)=>(a[1].cover??999)-(b[1].cover??999)),today=iso(new Date());
+  return`<h2>Orders & reorder</h2><h3>Recommended reorders</h3>`+(rec.map(([p,r])=>`<div class="card"><div class="row"><div><div class="t">${esc(p.name)}</div><div class="s">Demand ${n(r.m,1)}/day · lead ${r.L} d · on order ${n(r.inc)}${r.cover!=null?` · cover ${n(r.cover,1)} d`:""}</div></div>${can("po")?`<button class="p sm" data-a="mkpo" data-v="${p.id}:${r.qty}">Order ${n(r.qty)}</button>`:""}</div></div>`).join("")||`<div class="card s">Nothing to reorder right now.</div>`)+
+  `<p class="note">Reorder point = max(set point, demand × lead time + safety stock). Quantity = reorder point + 14 days of demand − (available + already on order).</p><h3>Purchase orders</h3>`+
+  S.pos.slice().reverse().map(o=>{const p=P(o.pid),nx=NEXT[o.status],late=o.status==="ordered"&&o.exp<today;return`<div class="card"><div class="row"><div><div class="t">PO-${o.id} · ${esc(p.name)}</div><div class="s">${n(o.qty)} × ${money(o.cost)} · expected ${o.exp}</div></div><div><span class="b ${PCLS[o.status]}">${o.status}</span>${late?` <span class="b bad">late</span>`:""}</div></div>${nx&&(o.status==="ordered"?can("stock"):can("po"))?`<div style="margin-top:10px"><button class="p sm" data-a="po" data-v="${o.id}">${nx[1]}</button>${o.status==="draft"&&can("po")?` <button class="g sm" data-a="podel" data-v="${o.id}">Delete</button>`:""}</div>`:""}</div>`}).join("")}
+function forecastView(){
+  const p=P(fp),s=S.sales[p.id],f=forecast(s,fm,fh),hist=s.slice(-60),mx=Math.max(...hist,...(f.ok?[f.lv+1.96*f.sg]:[0]),1);
+  const X=i=>10+i*(320/(60+fh)),Y=v=>150-v/mx*135;let svg="";
+  svg+=`<polyline fill="none" stroke="var(--brand)" stroke-width="2" points="${hist.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>`;
+  if(f.ok){const up=[],lo=[];for(let i=0;i<fh;i++){up.push(X(60+i)+","+Y(f.lv+1.96*f.sg));lo.unshift(X(60+i)+","+Y(Math.max(0,f.lv-1.96*f.sg)))}
+    svg=`<polygon points="${up.concat(lo).join(" ")}" fill="var(--ok)" opacity=".18"/>`+svg+`<line x1="${X(60)}" y1="${Y(f.lv)}" x2="${X(59+fh)}" y2="${Y(f.lv)}" stroke="var(--ok)" stroke-width="2.5" stroke-dasharray="6 4"/>`}
+  return`<h2>Demand forecast</h2><label>Product</label><select id="fp">${S.products.map(x=>`<option value="${x.id}" ${x.id==fp?"selected":""}>${esc(x.name)}</option>`).join("")}</select>
+  <div class="grid"><div><label>Method</label><select id="fm">${Object.entries(MNAME).map(([k,v])=>`<option value="${k}" ${k===fm?"selected":""}>${v}</option>`).join("")}</select></div><div><label>Horizon</label><select id="fh">${[14,30,60].map(h=>`<option ${h==fh?"selected":""} value="${h}">${h} days</option>`).join("")}</select></div></div>
+  ${f.ok?`<div class="card"><svg viewBox="0 0 340 165" role="img" aria-label="History and forecast">${svg}</svg><div class="note">Solid line: actual sales (last 60 days). Dashed line: forecast. Shaded: likely range for about 95% of days.</div></div>
+  <div class="grid"><div class="card"><div class="k">Expected per day</div><div class="v">${n(f.lv,1)}</div></div><div class="card"><div class="k">Next ${fh} days</div><div class="v">~${n(f.tot)}</div><div class="s">likely ${n(f.tl)}–${n(f.th)}</div></div>
+  <div class="card"><div class="k">Confidence</div><div class="v" style="font-size:18px">${f.conf.toUpperCase()}</div></div><div class="card"><div class="k">Back-test error</div><div class="v" style="font-size:18px">${n(f.mae,1)} u/day</div></div></div>
+  <div class="card note"><b>${MNAME[fm]}.</b> ${{ma:"Average of the last 14 days.",wma:"Average of the last 14 days where recent days count more.",ses:"Running estimate that blends in each new day; the smoothing factor is chosen automatically."}[fm]} Accuracy was tested by hiding the last ${f.hold} days and comparing. This is an estimate, not a promise: holidays, promotions and price changes are not modelled.</div>`:`<div class="card" role="alert"><b>Not enough data to forecast</b><div class="s">${f.msg}</div></div>`}`}
+const STEPS=[
+["See today’s stock","Reads the stock of the first product in every warehouse.",()=>{const p=P(1);return`${p.name}: ${WH.map((w,i)=>w+" "+n(S.stock[1][i])).join(" · ")}. Total ${n(tot(p))}.`}],
+["Record a sale","Sells 5 units from the Main warehouse. Stock drops and a ledger row is written.",()=>{const b=S.stock[1][0],m=move(1,0,"sale",5,null,"Guided demo");return m||`${WH[0]}: ${n(b)} → ${n(S.stock[1][0])}. See the Ledger tab.`}],
+["Try to oversell","Tries to sell 99,999 units. ORVEX refuses, so stock can never go negative.",()=>{const b=tot(P(1)),m=move(1,0,"sale",99999,null,"");return`Rejected: “${m}” Stock unchanged at ${n(b)}.`}],
+["Transfer between warehouses","Moves 10 units from Main to Online hub in one safe step.",()=>{const a=S.stock[1].slice(),m=transfer(1,0,2,10);return m||`Main ${n(a[0])} → ${n(S.stock[1][0])}; Online hub ${n(a[2])} → ${n(S.stock[1][2])}. Total unchanged: ${n(tot(P(1)))}.`}],
+["Order, approve and receive","Creates a purchase order at a 20% higher price, approves and receives it. Watch the weighted average cost move.",()=>{const p=P(2),old=p.avg,qty=100,cost=+(p.cost*1.2).toFixed(2),o={id:S.nid++,pid:2,qty,cost,status:"ordered",order:iso(new Date()),exp:iso(addDays(new Date(),p.lead))};S.pos.push(o);const m=move(2,0,"receipt",qty,cost,`PO-${o.id}`);o.status="received";save();return m||`PO-${o.id}: ${qty} × ${money(cost)} received. Average cost ${money(old)} → ${money(p.avg)}.`}],
+["Forecast demand","Forecasts the next 30 days of the first product from its sales history.",()=>{const f=forecast(S.sales[1],"ma",30);return f.ok?`About ${n(f.lv,1)} units/day, ~${n(f.tot)} in 30 days (likely ${n(f.tl)}–${n(f.th)}). Confidence ${f.conf}. Back-test error ${n(f.mae,1)} units/day.`:f.msg}]];
+function demoView(){return`<div class="card"><h3 style="margin-top:0">Guided demo</h3><p class="s">Six real actions on the live demo data. Run them one by one or all at once, then check Ledger, Orders and Home to see the effect.</p><div class="grid"><button class="p" data-a="runall">Run all steps</button><button class="g" data-a="reset">Reset demo data</button></div></div>`+
+ STEPS.map((x,i)=>`<div class="card"><div class="row"><div><div class="t">${i+1}. ${x[0]}</div><div class="s" style="white-space:normal">${x[1]}</div></div><button class="${demo[i]?"g":"p"} sm" data-a="step" data-v="${i}">${demo[i]?"Again":"Run"}</button></div>${demo[i]?`<div class="note" style="margin-top:10px;color:var(--ink)">${esc(demo[i])}</div>`:""}</div>`).join("")}
+function testsView(){return`<div class="card"><h3 style="margin-top:0">Automated self-test</h3><p class="s">Checks the stock rules, costing, forecasting, reorder maths and permissions on a private copy of the data. Your demo data is not touched.</p><button class="p" data-a="runtests">Run tests</button></div>`+
+ (TR?`<div class="card"><div class="v" style="color:${TR.every(t=>t[1])?"var(--ok)":"var(--bad)"}">${TR.filter(t=>t[1]).length}/${TR.length} passed</div></div>`+TR.map(t=>`<div class="card"><div class="row"><div class="t" style="white-space:normal">${t[0]}</div><span class="b ${t[1]?"ok":"out"}">${t[1]?"PASS":"FAIL"}</span></div>${t[2]?`<div class="s">${esc(t[2])}</div>`:""}</div>`).join(""):"")}
+function runTests(){
+  const keep=S,base=structuredClone(S),R=[],ok=(c,m)=>{if(!c)throw new Error(m||"assertion failed")};NOSAVE=true;
+  const T=(name,f)=>{S=structuredClone(base);try{f();R.push([name,true,""])}catch(e){R.push([name,false,e.message])}};
+  T("Weighted average cost after a receipt",()=>{const p=P(1),t=tot(p),a=p.avg;move(1,0,"receipt",100,a*2,"t");const e=+((t*a+100*a*2)/(t+100)).toFixed(4);ok(Math.abs(p.avg-e)<1e-4,`expected ${e}, got ${p.avg}`)});
+  T("A sale reduces stock and writes a ledger row",()=>{const b=tot(P(1)),l=S.moves.length;ok(!move(1,0,"sale",5,null,""));ok(tot(P(1))===b-5&&S.moves.length===l+1&&S.moves[0].q===-5)});
+  T("Stock can never go negative",()=>{const b=tot(P(1));ok(move(1,0,"sale",1e6,null,""),"oversell was accepted");ok(tot(P(1))===b)});
+  T("A transfer keeps the total and balances both sides",()=>{const b=tot(P(1)),m=S.stock[1][0];ok(!transfer(1,0,1,4));ok(tot(P(1))===b&&S.stock[1][0]===m-4)});
+  T("Transfer to the same warehouse is rejected",()=>ok(transfer(1,1,1,1)));
+  T("An adjustment needs a reason",()=>{ok(move(1,0,"adjustment",-1,null,"  "));ok(!move(1,0,"adjustment",-1,null,"damaged"))});
+  T("Returns move stock in the right direction",()=>{const b=tot(P(1));move(1,0,"customer_return",3,null,"");move(1,0,"supplier_return",2,null,"");ok(tot(P(1))===b+1)});
+  T("The ledger always adds up to current stock",()=>ok(S.products.every(p=>Math.abs(S.moves.filter(m=>m.pid===p.id).reduce((a,m)=>a+m.q,0)-tot(p))<1e-9)));
+  T("Forecast refuses when history is too short",()=>ok(!forecast([1,2,0,3],"ma",30).ok));
+  T("Forecast range brackets the estimate",()=>{const f=forecast(S.sales[1],"wma",30);ok(f.ok&&f.tl<=f.tot&&f.tot<=f.th)});
+  T("Reorder: recommends an order when stock is gone",()=>{S.stock[1]=[0,0,0];const r=reorder(P(1));ok(r.need&&r.qty>0)});
+  T("Reorder: open purchase orders reduce the quantity",()=>{S.stock[1]=[0,0,0];const a=reorder(P(1)).qty;S.pos.push({id:999,pid:1,qty:a,cost:1,status:"ordered",order:"",exp:""});ok(reorder(P(1)).qty===0)});
+  T("Roles: viewer is read-only, operator cannot create orders",()=>{const r=ROLE;ROLE="viewer";const v=can("stock");ROLE="operator";const o=can("po"),w=can("stock");ROLE=r;ok(!v&&!o&&w)});
+  S=keep;NOSAVE=false;TR=R}
+function loginView(){return`<div class="card" style="margin-top:20px;text-align:center"><h2 style="margin-top:8px">Welcome to ORVEX</h2><p class="s">Inventory &amp; Supply Intelligence Platform<br>Designed &amp; Developed by <b>Sonia Pourbaqer</b></p><h3>Sign in as a demo role</h3>`+
+ Object.entries(RL).map(([k,v])=>`<button class="${k==="admin"?"p":"g"}" style="width:100%;margin-bottom:8px" data-a="role" data-v="${k}">${v}<br><small style="font-weight:400">${{admin:"Full access",manager:"Products, stock, purchasing",operator:"Moves stock, records sales",viewer:"Read only"}[k]}</small></button>`).join("")+`<p class="note">Demo only: no password needed. All data is fictional and stays on this device.</p></div>`}
+function more(){const T=[["demo","Guided demo"],["tests","Self-test"],["analytics","Analytics"],["suppliers","Suppliers"],["warehouses","Warehouses"],["activity","Activity"],["about","About"]];
+  return`<h2>More</h2><div class="chips">${T.map(t=>`<button class="${sub===t[0]?"p":"g"} sm" data-a="sub" data-v="${t[0]}">${t[1]}</button>`).join("")}</div>`+({demo:demoView,tests:testsView,analytics,suppliers,warehouses,activity,about})[sub]()}
+function analytics(){
+  const rev=S.products.map(p=>{const u=S.sales[p.id].slice(-90).reduce((a,b)=>a+b,0);return{p,u,r:u*p.price,c:u*p.avg}}).sort((a,b)=>b.r-a.r),T=rev.reduce((a,x)=>a+x.r,0)||1,C=rev.reduce((a,x)=>a+x.c,0),V=S.products.reduce((a,p)=>a+tot(p)*p.avg,0);
+  let acc=0;rev.forEach(x=>{x.cls=acc<T*.7?"A":acc<T*.9?"B":"C";acc+=x.r});
+  const cv={};S.products.forEach(p=>cv[p.cat]=(cv[p.cat]||0)+tot(p)*p.avg);const cm=Math.max(...Object.values(cv)),turn=V?C*365/90/V:0;
+  return`<div class="grid"><div class="card"><div class="k">Revenue (90 days)</div><div class="v">${money0(T)}</div></div><div class="card"><div class="k">Gross margin</div><div class="v">${n((T-C)/T*100,1)}%</div></div><div class="card"><div class="k">Turnover / year</div><div class="v">${n(turn,1)}×</div></div><div class="card"><div class="k">Days of stock</div><div class="v">${turn?n(365/turn):"–"}</div></div></div>
+  <h3>Stock value by category</h3><div class="card">${Object.entries(cv).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="row"><span>${k}</span><b>${money0(v)}</b></div><div class="bar" style="width:${v/cm*100}%;margin-bottom:8px"></div>`).join("")}</div>
+  <h3>ABC analysis – top 10 by revenue</h3>${rev.slice(0,10).map(x=>`<div class="card"><div class="row"><div><div class="t">${esc(x.p.name)}</div><div class="s">${n(x.u)} units · ${money0(x.r)} · margin ${n((x.r-x.c)/x.r*100)}%</div></div><span class="b ${x.cls==="A"?"ok":x.cls==="B"?"info":"low"}">Class ${x.cls}</span></div></div>`).join("")}
+  <p class="note">A = products that make the first 70% of revenue, B = the next 20%, C = the rest. Turnover = cost of goods sold (annualised) ÷ stock value.</p>`}
+function suppliers(){return`<h3>Suppliers</h3>`+SUP.map((s,i)=>{const ps=S.products.filter(p=>p.sup===i),o=S.pos.filter(x=>P(x.pid).sup===i&&["submitted","approved","ordered"].includes(x.status)).length;
+  return`<div class="card"><div class="row"><div><div class="t">${esc(s[0])}</div><div class="s">${ps.length} products · lead time ${s[1]} days</div></div><span class="b ${o?"warn":"ok"}">${o} open PO${o===1?"":"s"}</span></div></div>`}).join("")}
+function warehouses(){const v=WH.map((w,i)=>({w,u:S.products.reduce((a,p)=>a+S.stock[p.id][i],0),k:S.products.filter(p=>S.stock[p.id][i]>0).length,v:S.products.reduce((a,p)=>a+S.stock[p.id][i]*p.avg,0)})),m=Math.max(...v.map(x=>x.v))||1;
+  return`<h3>Warehouses</h3>`+v.map(x=>`<div class="card"><div class="row"><div class="t">${x.w}</div><b>${money0(x.v)}</b></div><div class="s">${n(x.u)} units · ${x.k} products in stock</div><div class="bar" style="width:${x.v/m*100}%"></div></div>`).join("")}
+function activity(){return`<h3>Latest activity</h3>`+S.moves.slice(0,15).map(mvRow).join("")}
+function about(){return`<div class="card"><h2>ORVEX</h2><p>Inventory &amp; Supply Intelligence Platform: stock, warehouses, purchasing, sales, forecasting and analytics in one clear workspace.</p><p>Designed &amp; Developed by <b>Sonia Pourbaqer</b><br><span class="s">Software Developer | Product Designer</span></p><p class="note">Portfolio demo. All companies, products and numbers are fictional; data stays on this device. Use “Reset demo data” on the Home screen to start over.</p></div><h3>Currency symbol (display only, no conversion)</h3><div class="chips">${["$","€","£"].map(c=>`<button class="${CUR===c?"p":"g"} sm" data-a="cur" data-v="${c}">${c}</button>`).join("")}</div>`}
+function editSheet(id){const p=P(id),cats=[...new Set(S.products.map(x=>x.cat))];return`<h2>Edit product</h2><div class="s" style="margin-bottom:10px">${p.sku}</div>${err?`<div class="err" role="alert">${esc(err)}</div>`:""}<form id="mf" data-kind="editp" data-id="${id}"><label>Name</label><input name="name" value="${esc(p.name)}" required><label>Category</label><select name="cat">${cats.map(c=>`<option ${c===p.cat?"selected":""}>${c}</option>`).join("")}</select>
+<div class="grid"><div><label>Unit cost</label><input name="c" type="number" step="0.01" value="${p.cost}"></div><div><label>Price</label><input name="pr" type="number" step="0.01" value="${p.price}"></div><div><label>Reorder point</label><input name="rop" type="number" value="${p.rop}"></div><div><label>Lead time (days)</label><input name="lead" type="number" min="1" value="${p.lead}"></div></div><div class="grid"><button type="button" class="g" data-a="close">Cancel</button><button class="p">Save changes</button></div></form>`}
+function newpSheet(){const cats=[...new Set(S.products.map(p=>p.cat))];return`<h2>New product</h2>${err?`<div class="err" role="alert">${esc(err)}</div>`:""}<form id="mf" data-kind="newp"><label>SKU</label><input name="sku" required><label>Name</label><input name="name" required><label>Category</label><select name="cat">${cats.map(c=>`<option>${c}</option>`).join("")}</select>
+<div class="grid"><div><label>Unit cost</label><input name="c" type="number" step="0.01" inputmode="decimal"></div><div><label>Price</label><input name="pr" type="number" step="0.01" inputmode="decimal"></div></div><label>Reorder point</label><input name="rop" type="number" inputmode="numeric" value="10"><div class="grid"><button type="button" class="g" data-a="close">Cancel</button><button class="p">Create</button></div></form>`}
+function sheet(html){$("#ov").innerHTML=html?`<div class="ov" data-a="bg"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`:""}
+let cur=null;
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-a]");if(!t)return;const a=t.dataset.a,v=t.dataset.v;
+  if(a==="bg"){if(e.target===t){cur=null;sheet("")}return}
+  if(a==="tab"){view=v;render()}
+  else if(a==="role"){ROLE=v;try{localStorage.setItem("orvex-role",v)}catch(x){}render()}
+  else if(a==="switch"){ROLE="";try{localStorage.removeItem("orvex-role")}catch(x){}render()}
+  else if(a==="sub"){sub=v;render()}else if(a==="more"){lim+=12;render()}else if(a==="newp"){err="";sheet(newpSheet())}
+  else if(a==="editp"){err="";sheet(editSheet(v))}
+  else if(a==="delp"){if(S.moves.some(m=>m.pid==v)||S.pos.some(o=>o.pid==v)){alert("This product has stock or order history, so it cannot be deleted.");return}if(confirm("Delete this product?")){S.products=S.products.filter(p=>p.id!=v);delete S.stock[v];delete S.sales[v];save();sheet("");render()}}
+  else if(a==="tour"){view="more";sub="demo";render()}
+  else if(a==="step"||a==="runall"){if(!can("stock")){alert("Your role is view-only. Switch role (top right) to run the demo.");return}if(a==="step")demo[+v]=STEPS[+v][2]();else STEPS.forEach((x,i)=>demo[i]=x[2]());render()}
+  else if(a==="runtests"){runTests();render()}else if(a==="cur"){CUR=v;render()}
+  else if(a==="csv"){const rows=[["SKU","Name","Category","Unit cost","Price","On hand","Reorder point"],...S.products.map(p=>[p.sku,p.name,p.cat,p.avg,p.price,tot(p),p.rop])],b=new Blob([rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n")],{type:"text/csv"}),l=document.createElement("a");l.href=URL.createObjectURL(b);l.download="orvex-products.csv";l.click()}
+  else if(a==="theme"){const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dark?"light":"dark"}
+  else if(a==="prod"){cur=v;sheet(prodSheet(v))}
+  else if(a==="close"){cur=null;err="";sheet("")}
+  else if(a==="form"){const[k,id]=v.split(":");err="";cur=id;sheet(formSheet(k,id))}
+  else if(a==="reset"){if(confirm("Reset all demo data on this device?")){S=seed();demo={};TR=null;save();render()}}
+  else if(a==="mkpo"){const[id,qty]=v.split(":"),p=P(id);S.pos.push({id:S.nid++,pid:+id,qty:+qty,cost:p.cost,status:"draft",order:iso(new Date()),exp:iso(addDays(new Date(),p.lead))});save();render()}
+  else if(a==="podel"){S.pos=S.pos.filter(o=>o.id!=v);save();render()}
+  else if(a==="po"){const o=S.pos.find(x=>x.id==v);if(o.status==="ordered"){const m=move(o.pid,0,"receipt",o.qty,o.cost,`PO-${o.id}`);if(m){alert(m);return}}o.status=NEXT[o.status][0];save();render()}
+});
+document.addEventListener("submit",e=>{e.preventDefault();const f=e.target,k=f.dataset.kind,id=+f.dataset.id,d=Object.fromEntries(new FormData(f));let m;
+  if(k==="editp"){const p=P(id);if(!d.name.trim())err="Name is required.";else{Object.assign(p,{name:d.name.trim(),cat:d.cat,cost:+d.c||0,price:+d.pr||0,rop:+d.rop||0,lead:+d.lead||1});save();err="";sheet(prodSheet(id));render();return}sheet(editSheet(id));return}
+  if(k==="newp"){const sku=d.sku.trim().toUpperCase();if(!sku||!d.name.trim())err="SKU and name are required.";else if(S.products.some(p=>p.sku===sku))err="That SKU already exists.";else{const i2=Math.max(...S.products.map(p=>p.id))+1;S.products.push({id:i2,sup:0,sku,name:d.name.trim(),cat:d.cat,cost:+d.c||0,avg:+d.c||0,price:+d.pr||0,base:0,lead:7,rop:+d.rop||0});S.stock[i2]=[0,0,0];S.sales[i2]=Array(DAYS).fill(0);save();err="";sheet("");render();return}sheet(newpSheet());return}
+  if(k==="transfer")m=transfer(id,+d.a,+d.b,d.q);else m=move(id,+d.w,k,d.q,k==="receipt"?+d.c:null,d.note||"");
+  if(m){err=m;sheet(formSheet(k,id));return}err="";sheet(prodSheet(id));render()});
+document.addEventListener("input",e=>{if(e.target.id==="q"){q=e.target.value;const p=e.target.selectionStart;render();const i=$("#q");i.focus();i.setSelectionRange(p,p)}});
+document.addEventListener("change",e=>{const i=e.target.id;if(i==="ft"){ftype=e.target.value}else if(i==="fp")fp=+e.target.value;else if(i==="fm")fm=e.target.value;else if(i==="fh")fh=+e.target.value;else if(i==="cf"){cf=e.target.value;lim=12}else if(i==="sf"){sf=e.target.value;lim=12}else if(i==="so")sort=e.target.value;else return;render()});
+render();
+</script>
+</body>
+</html>
